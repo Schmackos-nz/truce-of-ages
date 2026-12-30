@@ -4,7 +4,7 @@ A browser strategy game that runs from the first hearth to pulsar warships over 
 
 Play: https://schmackos-nz.github.io/truce-of-ages/
 
-- Eight ages, eight peoples with their own perks, unique units and voices
+- Eight ages, twelve peoples (humans, dwarves, elves, orcs, merfolk, birdfolk, clockwork, star seers, witches, werewolves, vampires, dragonkin) with their own perks, unique units and voices
 - Land, sea, vehicle, air and moon combat
 - Diplomacy with reasons you can read: trade pacts, alliances, ultimatums, incidents, truces
 - Win by conquest, Wonder, relics, Concord (everyone allied) or score

@@ -31,7 +31,7 @@ class Geo {
     f('position', this.pos, 3); f('normal', this.nor, 3); f('aC', this.col, 3); f('aA', this.a, 4); f('aP', this.p, 1); return g;
   }
 }
-export const GLOW = { aurelian: 0x6fd0ff, khazrin: 0xff9a3c, thalen: 0x8dff8a, gorrak: 0xff5a3c, nerai: 0x4dfff0, zephyri: 0xffe27a, cogborn: 0xffb347, umbran: 0xc08bff };
+export const GLOW = { aurelian: 0x6fd0ff, khazrin: 0xff9a3c, thalen: 0x8dff8a, gorrak: 0xff5a3c, nerai: 0x4dfff0, zephyri: 0xffe27a, cogborn: 0xffb347, umbran: 0xc08bff, morrowen: 0x9dff5a, varkhul: 0x9fc4ff, sangrel: 0xff3355, drakhan: 0xff8a2a };
 const STEEL = 0x9aa3ad, IRON = 0x5c636b, WOOD = 0x7a5635, DARK = 0x2b2f36, GOLD = 0xd8b04a, LEATHER = 0x6b4a2e;
 
 // ------------------------------------------------------------------ weapons, held at the right hand (x .21, y .47)
@@ -52,6 +52,7 @@ const WEAPONS = {
   gun(g, t, glow, len = .6) { g.box(.05, .09, len * .5, HX - .07, HY + .2, .14, t > 1 ? DARK : WOOD, AP); g.box(.028, .032, len, HX - .07, HY + .23, .24 + len * .25, t > 2 ? 0xd5dbe3 : IRON, AP); if (t > 0) g.box(.035, .12, .05, HX - .07, HY + .11, .2, DARK, AP); if (glow) { g.box(.034, .04, len * .55, HX - .07, HY + .235, .3, glow, { ...AP, e: 1.6 }); } },
   tube(g, t, glow) { g.cyl(.07, .8, HX - .02, HY + .4, .1, t ? 0xd5dbe3 : 0x53604a, { ...AP, rx: Math.PI / 2 }); g.cyl(.045, .12, HX - .02, HY + .4, .52, glow || 0x8c2f22, { ...AP, rx: Math.PI / 2, e: glow ? 1.6 : 0 }); },
   lance(g, t, glow) { g.box(.045, 1.1, .045, HX, HY + .1, .1, 0xcfd6df, { ...AP, rx: .35 }); g.cone(.08, .3, HX, HY + .72, .32, glow, { ...AP, n: 4, rx: .35, e: 1.8 }); },
+  claws(g, t, glow) { for (const [s, l] of [[1, 3], [-1, 4]]) for (const x of [-.03, 0, .03]) g.cone(.016, .16, s * HX + x, HY - .06, .1, glow || 0xf0e8d4, { l, p: [.8, 0], rx: 2.2, n: 4, e: glow ? 1.6 : 0 }); },
   axes(g) { WEAPONS.axe(g); g.box(.035, .5, .035, -HX, HY + .02, .14, WOOD, { l: 4, p: [.8, 0], rx: .9 }); g.box(.03, .16, .13, -HX, HY + .2, .3, STEEL, { l: 4, p: [.8, 0] }); },
   staff(g, t, glow) { g.box(.03, 1.15, .03, HX, HY + .1, .07, WOOD, AP); g.sph(.075, HX, HY + .73, .07, glow || GOLD, { ...AP, e: glow ? 1.3 : .2 }); },
 };
@@ -79,7 +80,12 @@ function human(g, race, k) {
     if (R.fins) { g.box(.012, .17, .19, 0, hy + .1, -.03, R.hair); for (const x of [-1, 1]) g.box(.09, .1, .012, x * .14, hy, -.02, R.hair, { ry: x * .5 }); }
     if (R.beak) { g.cone(.045, .14, 0, hy - .02, .15, 0xe0a030, { rx: Math.PI / 2, n: 4 }); for (const x of [-1, 0, 1]) g.cone(.03, .16, x * .05, hy + .14, -.06, R.hair, { rx: -.6, rz: -x * .4, n: 4 }); if (!k.seated && !k.exo) for (const x of [-1, 1]) g.box(.05, .4, .16, x * .12, .62, -.16, R.hair, { rx: .25, rz: x * .25 }); }
   }
-  const h = k.helm;
+  const bare = R.bare && !['exo', 'mod', 'great'].includes(k.helm);
+  if (R.hat && bare) { g.cyl(.23, .025, 0, hy + .085, 0, 0x2a2238, { n: 10 }); g.cone(.13, .3, 0, hy + .23, -.01, 0x2a2238, { n: 7, rx: -.14 }); g.cone(.05, .14, 0, hy + .4, -.07, 0x2a2238, { n: 5, rx: -.9 }); g.cyl(.128, .045, 0, hy + .115, 0, 0xffffff, { t: 1, n: 8 }); g.cone(.022, .09, 0, hy - .02, .14, sk, { rx: Math.PI / 2 + .3, n: 4 }); }
+  if (R.wolf) { g.box(.095, .08, .17, 0, hy - .02, .15, sk); g.box(.04, .035, .03, 0, hy + .01, .235, 0x15110f); for (const x of [-1, 1]) { g.cone(.045, .15, x * .075, hy + .16, -.01, R.hair, { n: 4, rz: -x * .15 }); g.box(.022, .02, .02, x * .045, hy + .05, .112, 0xffd23c, { e: 1.6 }); } if (!k.seated) g.cone(.06, .42, 0, .42, -.26, R.hair, { rx: -2.2, n: 5 }); if (bare) g.sph(.17, 0, .82, -.06, R.hair, { sx: 1.3, sy: .7 }); }
+  if (R.collar) { if (bare) { for (const x of [-1, 1]) g.box(.03, .2, .2, x * .13, .9, -.05, 0x8c1524, { rz: -x * .3 }); g.box(.24, .22, .03, 0, .92, -.14, 0x8c1524, { rx: -.2 }); g.cone(.05, .09, 0, hy + .085, .1, R.hair, { rx: 2.5, n: 3 }); } for (const x of [-.042, .042]) g.box(.024, .02, .02, x, hy + .016, .112, 0xff3045, { e: 1.6 }); }
+  if (R.horns) { g.box(.1, .07, .12, 0, hy - .03, .13, sk); for (const x of [-1, 1]) g.cone(.035, .24, x * .09, hy + .16, -.07, 0xe8dcc0, { rx: -.7, rz: -x * .3, n: 5 }); if (!k.seated) g.cone(.07, .55, 0, .34, -.3, sk, { rx: -2.1, n: 5 }); }
+  const h = bare ? '' : k.helm;
   if (h === 'cap') g.sph(.13, 0, hy + .05, -.01, LEATHER, { sy: .8 });
   if (h === 'iron') { g.sph(.135, 0, hy + .045, -.01, STEEL, { sy: .9 }); g.box(.025, .1, .02, 0, hy + .01, .125, STEEL); }
   if (h === 'great') { g.cyl(.125, .22, 0, hy + .01, 0, STEEL, { n: 8, q: .95 }); g.box(.17, .025, .02, 0, hy + .025, .12, 0x111111); g.box(.03, .16, .16, 0, hy + .18, -.02, 0xffffff, tm); }
@@ -106,7 +112,7 @@ function horse(g, c, k = {}) {
 }
 function tracks(g, w, l, x, c = 0x25282c) { for (const s of [-1, 1]) { g.box(w, .2, l, s * x, .13, 0, c); for (let i = 0; i < 4; i++) g.wheel(.085, w * 1.05, s * x, .11, (i / 3 - .5) * l * .8, 0x3a3e44); } }
 
-const HORSE = { aurelian: 0x6b4426, khazrin: 0x8a8078, thalen: 0xe9e4d8, gorrak: 0x33302e, nerai: 0x4a7d86, zephyri: 0xb88a4a, cogborn: 0x9a7b45, umbran: 0x3d3357 };
+const HORSE = { aurelian: 0x6b4426, khazrin: 0x8a8078, thalen: 0xe9e4d8, gorrak: 0x33302e, nerai: 0x4a7d86, zephyri: 0xb88a4a, cogborn: 0x9a7b45, umbran: 0x3d3357, morrowen: 0x3a3f38, varkhul: 0x5a4c40, sangrel: 0x1d1a20, drakhan: 0x8a3a28 };
 const U = {
   vill0: { armor: 0xa08a64, helm: null, hat: 1 }, vill1: { armor: 0x6e6255, helm: 'cap' }, vill2: { armor: 0x4d6a88, helm: 'hard', legs: 0x34445a }, vill3: { armor: 0xdfe4ea, helm: 'exo', legs: 0x59626e, pack: 0x8d97a5, glow: 1 },
   club: { armor: 0x8b7355, weapon: 'club' }, sword1: { armor: 0x77706a, helm: 'cap', weapon: 'sword', shield: 'round' }, sword2: { armor: 0x8d9299, helm: 'iron', weapon: 'sword', wt: 1, shield: 'round', plate: STEEL }, sword3: { armor: 0x9aa3ad, helm: 'great', weapon: 'sword', wt: 2, shield: 'kite', plate: 0xc3cbd3, cape: 1 },
@@ -118,7 +124,7 @@ const U = {
 };
 const RIDERS = { horse0: { armor: 0x8b7355, weapon: 'spear' }, horse1: { armor: 0x7f8790, helm: 'cap', weapon: 'sword' }, horse2: { armor: 0x8d959e, helm: 'crest', weapon: 'sword', wt: 1, cape: 1 }, dragoon: { armor: 0x40557c, helm: 'shako', weapon: 'gun', len: .55 }, knight1: { armor: 0x8d959e, helm: 'great', weapon: 'spear', wt: 1, plate: STEEL, shield: 'kite' }, knight2: { armor: 0xb8c0c8, helm: 'great', weapon: 'spear', wt: 1, plate: 0xd6dde4, shield: 'kite', cape: 1 }, knight3: { armor: 0xc9cfd6, helm: 'crest', weapon: 'sword', wt: 2, plate: 0xe0e5ea } };
 const UQ = {
-  aurelian: ['sword', 'sword', 'gun', 'gun', 'gun'], khazrin: ['gun', 'gun', 'gun', 'tube', 'tube'], thalen: ['bow', 'bow', 'bow', 'bow', 'bow'], gorrak: ['axes', 'axes', 'axes', 'gun', 'gun'], nerai: ['trident', 'trident', 'trident', 'trident', 'lance'], umbran: ['staff', 'staff', 'staff', 'staff', 'lance'],
+  aurelian: ['sword', 'sword', 'gun', 'gun', 'gun'], khazrin: ['gun', 'gun', 'gun', 'tube', 'tube'], thalen: ['bow', 'bow', 'bow', 'bow', 'bow'], gorrak: ['axes', 'axes', 'axes', 'gun', 'gun'], nerai: ['trident', 'trident', 'trident', 'trident', 'lance'], umbran: ['staff', 'staff', 'staff', 'staff', 'lance'], morrowen: ['staff', 'staff', 'staff', 'staff', 'staff'], varkhul: ['claws', 'claws', 'claws', 'claws', 'claws'], sangrel: ['sword', 'sword', 'gun', 'gun', 'gun'],
 };
 // ------------------------------------------------------------------ machines, ships and aircraft: (g, glow)
 const X = {
@@ -172,9 +178,13 @@ export function unitModel(line, tier, race, tool) {
     const i = tier, plate = [STEEL, 0xc3cbd3, 0x8a7a4a, 0x59634d, 0xf4f6fa][i], w = UQ[race]?.[i];
     if (race === 'zephyri') { const s = 1; g.sph(.24, 0, .75, 0, HORSE.zephyri, { sz: 1.8 }); g.sph(.15, 0, 1.05, .45, 0xf0e6cc, {}); g.cone(.06, .24, 0, 1.02, .66, 0xe0a030, { rx: Math.PI / 2, n: 4 }); for (const s of [-1, 1]) { g.box(.85, .04, .42, s * .6, .82, 0, i > 2 ? 0xdfe4ea : 0x8a5a2a, { l: 6 }); g.box(.3, .045, .4, s * .92, .822, -.01, 0xffffff, { t: 1, l: 6 }); g.box(.05, .5, .05, s * .1, .3, 0, 0xe0a030, { l: s > 0 ? 1 : 2, p: [.55, 0] }); } g.box(.24, .03, .45, 0, .75, -.55, 0x8a5a2a); human(g, race, { armor: 0x8d959e, helm: i > 2 ? 'exo' : 'crest', plate, weapon: i > 2 ? 'gun' : 'spear', wt: i > 2 ? 3 : 1, glow: i > 2, seated: 1, at: [0, .62, -.05], scale: .9 }); if (i > 2) for (const s of [-1, 1]) g.cyl(.06, .3, s * .3, .8, -.25, c, { rx: Math.PI / 2, e: 1.8 }); return g.done(); }
     if (race === 'cogborn') { const s = 1 + i * .1; g.s = s; for (const [x, l] of [[-.24, 1], [.24, 2]]) { g.box(.22, .5, .26, x, .3, 0, 0x6d5630, { l, p: [.55, 0] }); g.box(.28, .1, .4, x, .05, .05, IRON, { l, p: [.55, 0] }); } g.cyl(.38, .6, 0, .85, 0, [0xb08d57, 0xc9a05f, 0x5c636b, 0x59634d, 0xdfe4ea][i], { n: 10 }); g.box(.55, .14, .7, 0, .8, 0, 0xffffff, { t: 1 }); g.sph(.18, 0, 1.25, 0, IRON); g.box(.2, .06, .1, 0, 1.27, .14, c, { e: 2 }); for (const x of [-.52, .52]) g.cyl(.12, .65, x, .85, .2, IRON, { rx: Math.PI / 2 - .2, l: 8 }); g.cyl(.08, .5, .2, 1.3, -.28, DARK); g.tor(.2, .2, 0, .9, .38, GOLD, {}); return g.done(); }
-    human(g, race, { armor: [0x8d6a45, 0x6f6f78, 0x5a4a5a, 0x4b523d, 0x2f3644][i], plate, weapon: w, wt: i > 2 ? 3 : i, helm: i > 2 ? 'exo' : race === 'umbran' || race === 'thalen' ? 'hood' : i ? 'crest' : 'iron', glow: i > 2 || race === 'umbran', shield: race === 'aurelian' ? 'kite' : null, cape: 1, exo: i > 3, scale: 1.12, robe: race === 'umbran' && i < 3 }); return g.done();
+    if (race === 'drakhan') { // a drake: four legs, wings, long neck
+      const c1 = [0xa8432e, 0x8c2f3a, 0x4a4f58, 0x59634d, 0xdfe4ea][i], c2 = i > 2 ? 0x59626e : 0x5a1f18; g.s = 1 + i * .06; g.sph(.27, 0, .55, 0, c1, { sz: 1.8, n: 1 }); g.box(.42, .06, .55, 0, .74, -.05, 0xffffff, { t: 1 }); g.box(.17, .5, .2, 0, .88, .48, c1, { rx: .55 }); g.box(.22, .18, .34, 0, 1.14, .72, c1); g.box(.16, .08, .16, 0, 1.08, .93, c2); for (const s of [-1, 1]) { g.cone(.035, .26, s * .08, 1.28, .56, 0xe8dcc0, { rx: -.9, n: 4 }); g.box(.03, .03, .03, s * .1, 1.18, .84, c, { e: 2 }); g.box(.8, .03, .5, s * .58, .86, -.05, c2, { l: 6 }); g.box(.34, .035, .34, s * .75, .87, -.05, 0xffffff, { t: 1, l: 6 }); }
+      g.cone(.15, .9, 0, .5, -.82, c1, { rx: -Math.PI / 2 - .1, n: 6 }); g.cone(.1, .2, 0, .46, -1.28, c2, { rx: -Math.PI / 2, n: 4 }); for (let j = 0; j < 4; j++) g.cone(.045, .15, 0, .84 - j * .03, .2 - j * .24, c2, { n: 4 }); for (const [x, z, l] of [[-.2, .28, 1], [.2, .28, 2], [-.2, -.3, 2], [.2, -.3, 1]]) { g.box(.12, .42, .15, x, .24, z, c1, { l, p: [.5, z] }); g.box(.15, .07, .22, x, .035, z + .04, c2, { l, p: [.5, z] }); } if (i > 2) g.sph(.1, 0, .6, .48, c, { e: 2 }); return g.done();
+    }
+    human(g, race, { armor: [0x8d6a45, 0x6f6f78, 0x5a4a5a, 0x4b523d, 0x2f3644][i], plate, weapon: w, wt: i > 2 ? 3 : i, helm: i > 2 ? 'exo' : race === 'umbran' || race === 'thalen' ? 'hood' : i ? 'crest' : 'iron', glow: i > 2 || race === 'umbran' || race === 'morrowen', shield: race === 'aurelian' ? 'kite' : null, cape: 1, exo: i > 3, scale: race === 'varkhul' ? 1.28 : 1.12, robe: (race === 'umbran' || race === 'morrowen') && i < 3 }); return g.done();
   }
-  if (line === 'villager' && tool !== undefined) { const [look, tl] = tool.split(','); m = look; human(g, race, { ...U[m], weapon: tl || null }); if (m === 'vill0' && !RACES[race].robot) g.cone(.215 * .74, .13, 0, 1.115 * .74 * RACES[race].tall, 0, 0xc9a95c, { n: 10 }); return g.done(); }
+  if (line === 'villager' && tool !== undefined) { const [look, tl] = tool.split(','); m = look; human(g, race, { ...U[m], weapon: tl || null }); if (m === 'vill0' && !RACES[race].robot && !RACES[race].bare) g.cone(.215 * .74, .13, 0, 1.115 * .74 * RACES[race].tall, 0, 0xc9a95c, { n: 10 }); return g.done(); }
   if (RIDERS[m]) { const plate = m[0] === 'k' ? [0, 0x7f8790, 0xc3cbd3, 0xe0e5ea][+m[6]] : 0; horse(g, HORSE[race], { plate, cloth: m[0] === 'k', mech: race === 'cogborn', glow: race === 'cogborn' ? c : 0 }); human(g, race, { ...RIDERS[m], seated: 1, at: [0, .34, -.04], scale: .95 }); return g.done(); }
   if (U[m]) { human(g, race, U[m]); return g.done(); }
   const r = X[m] ? X[m](g, c) : null; if (r && r.seat) human(g, race, { armor: 0x3f4752, helm: 'exo', glow: 1, seated: 1, at: r.seat, scale: .9 });
@@ -182,8 +192,8 @@ export function unitModel(line, tier, race, tool) {
 }
 
 // ------------------------------------------------------------------ buildings
-const ROOF = { aurelian: 0xa8452f, khazrin: 0x5d6470, thalen: 0x4f7a3c, gorrak: 0x7a3a22, nerai: 0x2f7f86, zephyri: 0xc9963a, cogborn: 0x8a6a3a, umbran: 0x4b3a78 };
-const WALLC = { aurelian: 0xd9cbb0, khazrin: 0x9a948a, thalen: 0xc7b48c, gorrak: 0x8f6d48, nerai: 0xcfc4a8, zephyri: 0xdccba4, cogborn: 0xa89068, umbran: 0x8f86a6 };
+const ROOF = { aurelian: 0xa8452f, khazrin: 0x5d6470, thalen: 0x4f7a3c, gorrak: 0x7a3a22, nerai: 0x2f7f86, zephyri: 0xc9963a, cogborn: 0x8a6a3a, umbran: 0x4b3a78, morrowen: 0x3d3350, varkhul: 0x5a4632, sangrel: 0x5a1822, drakhan: 0x8c2f1c };
+const WALLC = { aurelian: 0xd9cbb0, khazrin: 0x9a948a, thalen: 0xc7b48c, gorrak: 0x8f6d48, nerai: 0xcfc4a8, zephyri: 0xdccba4, cogborn: 0xa89068, umbran: 0x8f86a6, morrowen: 0x8a8f78, varkhul: 0x8a7054, sangrel: 0x9c969e, drakhan: 0xa58a78 };
 export const eraOf = a => a <= 1 ? 0 : a <= 3 ? 1 : a === 4 ? 2 : a === 5 ? 3 : 4;
 function roof(g, race, era, w, d, x, y, z, k = 1) {
   const c = era === 0 ? (race === 'gorrak' ? 0x8a5a35 : race === 'khazrin' ? 0x6f7078 : 0xb7924e) : era === 2 ? 0x474c55 : ROOF[race], s = Math.min(w, d);
@@ -191,8 +201,8 @@ function roof(g, race, era, w, d, x, y, z, k = 1) {
   if (race === 'khazrin' && era) { g.box(w * 1.06, .1, d * 1.06, x, y + .05, z, c); for (const sx of [-1, 1]) for (const sz of [-1, 0, 1]) { g.box(s * .14, .14, s * .14, x + sx * w * .47, y + .17, z + sz * d * .45, c); } return; }
   if (race === 'nerai' && Math.abs(w - d) < .5) { g.sph(s * .54, x, y, z, c, { sy: .75, n: 2 }); return; }
   if (race === 'gorrak' && Math.abs(w - d) < .5) { g.cone(s * .8, s * .75 * k, x, y + s * .37 * k, z, c, { n: 6 }); for (const a of [0, 2, 4]) g.box(.05, s * .5, .05, x + Math.sin(a) * .1, y + s * .8 * k, z + Math.cos(a) * .1, 0xe8dcc0, { rx: Math.cos(a) * .3, rz: -Math.sin(a) * .3 }); return; }
-  if ((race === 'zephyri' || race === 'umbran') && Math.abs(w - d) < .5) { g.cone(s * .74, s * (race === 'umbran' ? 1.2 : .95) * k, x, y + s * (race === 'umbran' ? .6 : .475) * k, z, c, { n: race === 'umbran' ? 4 : 8, ry: Math.PI / 4 }); return; }
-  const h = s * (race === 'thalen' ? .8 : .5) * k, turn = w > d; g.prism((turn ? d : w) * 1.14, h, (turn ? w : d) * 1.1, x, y, z, c, { ry: turn ? Math.PI / 2 : 0 }); g.box(turn ? w * 1.12 : .07, .06, turn ? .07 : d * 1.12, x, y + h, z, era ? 0x3b332c : 0x7a5f33);
+  if (['zephyri', 'umbran', 'morrowen', 'drakhan'].includes(race) && Math.abs(w - d) < .5) { const q = { zephyri: .95, umbran: 1.2, morrowen: 1.45, drakhan: 1.05 }[race]; g.cone(s * .74, s * q * k, x, y + s * q / 2 * k, z, c, { n: { zephyri: 8, umbran: 4, morrowen: 6, drakhan: 5 }[race], ry: Math.PI / 4 }); if (race === 'morrowen') g.cone(s * .12, s * .3, x + s * .05, y + s * 1.45 * k, z, c, { n: 5, rz: -.7 }); return; }
+  const h = s * ({ thalen: .8, sangrel: .95, morrowen: .85, varkhul: .62 }[race] || .5) * k, turn = w > d; g.prism((turn ? d : w) * 1.14, h, (turn ? w : d) * 1.1, x, y, z, c, { ry: turn ? Math.PI / 2 : 0 }); g.box(turn ? w * 1.12 : .07, .06, turn ? .07 : d * 1.12, x, y + h, z, era ? 0x3b332c : 0x7a5f33);
 }
 function hall(g, race, era, w, d, h, x = 0, z = 0, o = {}) {
   const wall = era === 0 ? 0xa9855a : era === 1 ? WALLC[race] : era === 2 ? 0x94513f : era === 3 ? 0xbfc3c5 : 0xe6eaf0;

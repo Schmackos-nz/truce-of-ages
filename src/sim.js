@@ -1,6 +1,6 @@
 // Host-authoritative simulation. Runs at 10 ticks per game second, headless-safe (no DOM).
 import { UNITS, BUILDINGS, TECHS, TECH_IDS, RACES, RACE_IDS, AGES, RES, isMil } from './data.js';
-import { World, unitStats, unitCost, bldCost, techCost, ageCost, canPay, pay, bldHp, bldArms, bldName, popOf, gm, techState, milestones, rectOf, rectDist, marketRate, tierOf, LAND } from './rules.js';
+import { fullMoon, World, unitStats, unitCost, bldCost, techCost, ageCost, canPay, pay, bldHp, bldArms, bldName, popOf, gm, techState, milestones, rectOf, rectDist, marketRate, tierOf, LAND } from './rules.js';
 import { makeMap, rng } from './mapgen.js';
 import { Pathfinder } from './path.js';
 import { Diplomacy } from './diplo.js';
@@ -11,7 +11,7 @@ const RATE = { berry: .42, farm: .44, meat: .48, tree: .52, gold: .44, ore: .44,
 export const YIELD = { berry: 'food', farm: 'food', meat: 'food', fish: 'food', tree: 'wood', gold: 'gold', ore: 'ore', aether: 'aether' };
 const GKEY = { berry: 'gather_food', farm: 'gather_farm', meat: 'gather_food', fish: 'gather_fish', tree: 'gather_wood', gold: 'gather_gold', ore: 'gather_ore', aether: 'gather_aether' };
 const START_RES = { low: [200, 200, 100, 200], standard: [300, 300, 150, 200], high: [1000, 1000, 700, 600], lavish: [4000, 4000, 3000, 3000] };
-const PSPD = { arrow: 11, bullet: 26, shell: 13, stone: 7, bomb: 5, rocket: 10, laser: 40, pulse: 22 };
+const PSPD = { hex: 9, fire: 8, arrow: 11, bullet: 26, shell: 13, stone: 7, bomb: 5, rocket: 10, laser: 40, pulse: 22 };
 const near2 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 export class Sim extends World {
@@ -83,7 +83,7 @@ export class Sim extends World {
     if (queue && u.ord) { if (u.oq.length < 12) u.oq.push(ord); return; }
     if (u.ord && u.ord.k === 'gather') { const f = this.blds.get(u.ord.id); if (f && f.wk === u.id) f.wk = 0; }
     if (u.ord && u.ord.k === 'build') { const f = this.ents.get(u.ord.id); if (!f) u.bb = 0; }
-    u.ord = ord; u.oq = []; u.path = null; u.tgt = 0; u.cv = 0; u.pw = 0; u.a = 0; u.home = null;
+    u.ord = ord; u.idl = 0; u.stay = 0; u.oq = []; u.path = null; u.tgt = 0; u.cv = 0; u.pw = 0; u.a = 0; u.home = null;
   }
   next(u) { u.path = null; u.tgt = 0; u.a = 0; u.ord = u.oq.shift() || null; u.home = null; }
   // ------------------------------------------------------------ main tick
@@ -104,6 +104,7 @@ export class Sim extends World {
     for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++) { const l = this.hash.get(cy * this.hw + cx); if (l) for (const u of l) if (!u.in && u.hp > 0) yield u; }
   }
   second() {
+    const moon = fullMoon(this); if (moon && !this.moon) { this.msg(-1, 'The full moon rises. The werewolves are changing.', 'big'); this.emit({ k: 'howl' }); } this.moon = moon;
     for (const p of this.players) { p.pop = 0; p.cap = 0; p.mil = 0; p.vil = 0; p.idle = 0; p.relics = 0; }
     let relicsOut = 0;
     for (const u of this.units.values()) {
@@ -111,7 +112,7 @@ export class Sim extends World {
       if (u.o < 0) continue; const p = this.players[u.o], s = this.stats(u); p.pop += s.pop;
       if (u.t === 'villager') { p.vil++; if (!u.ord && !u.in) p.idle++; }
       if (isMil(s.cls) && s.atk) p.mil += (s.pop * 60 + s.hp * .4 + s.atk * 4) * (.5 + .5 * u.hp / s.hp) * (1 + s.age * .12);
-      const rg = gm(p, 'regen').v; if (rg && u.hp < s.hp) u.hp = Math.min(s.hp, u.hp + rg * (1 + s.hp / 200));
+      const rg = gm(p, 'regen').v + (this.moon && isMil(s.cls) && gm(p, 'moon').v ? 1 : 0); if (rg && u.hp < s.hp) u.hp = Math.min(s.hp, u.hp + rg * (1 + s.hp / 200));
     }
     for (const b of this.blds.values()) if (b.pr >= 1) { const p = this.players[b.o]; p.cap += popOf(p, b.t); if (b.relics) p.relics += b.relics; }
     let total = 0; for (const r of this.ress.values()) if (r.t === 'relic') total++;
@@ -181,6 +182,10 @@ export class Sim extends World {
       if (srcO >= 0 && (!p.al || this.time - p.al > 12 || Math.hypot(p.ax - tgt.x, p.ay - tgt.y) > 25)) { p.al = this.time; p.ax = tgt.x; p.ay = tgt.y; this.emit({ k: 'alert', o: tgt.o, x: tgt.x, y: tgt.y, b: tgt.k === 'b' }); }
       p.hitBy = srcO; p.hitT = this.time; p.hx = tgt.x; p.hy = tgt.y;
     }
+    if (src && src.k === 'u' && src.hp > 0) {
+      if (src.t === 'uq_morrowen' && tgt.k === 'u') tgt.slow = this.tick + 30;
+      const dr = src.o >= 0 && gm(this.players[src.o], 'drain').v, s = dr && this.stats(src); if (dr && (s.cls === 'inf' || s.cls === 'cav')) src.hp = Math.min(s.hp, src.hp + Math.min(dmg, tgt.hp) * dr);
+    }
     tgt.hp -= dmg; tgt.ht = this.tick;
     if (tgt.hp <= 0) { this.kill(tgt, srcO); return; }
     if (tgt.k === 'u' && src && src.k === 'u' && !tgt.tgt && this.ents.has(src.id) && this.war(tgt.o, src.o)) {
@@ -203,6 +208,7 @@ export class Sim extends World {
   shields(p) { p.sh = []; for (const b of this.blds.values()) if (b.o === p.i && b.t === 'shield' && b.pr >= 1) p.sh.push(b.id); }
   fire(src, st, tgt, n = 1) {
     const d = Math.hypot(tgt.x - src.x, tgt.y - src.y), fly = st.proj ? Math.max(.1, d / PSPD[st.proj]) : 0;
+    if (this.moon && src.k === 'u' && gm(this.players[src.o], 'moon').v) n *= 1.3;
     const dmg = this.damage(st, tgt) * n;
     if (st.proj) {
       this.emit({ k: 'shot', p: st.proj, x: src.x, y: src.y, tx: tgt.x, ty: tgt.y, d: fly, s: src.id, g: tgt.id, big: st.splash > 1 ? 1 : 0 });
@@ -256,7 +262,7 @@ export class Sim extends World {
       this.budget -= res.n; u.path = res.path; u.pi = 0; u.pok = res.ok; u.gx = gx; u.gy = gy; u.pw = this.tick + 8;
       if (res.ok && rect[0] === rect[2] && r < .5) u.path.push(gx, gy);
     }
-    let left = st.spd * DT;
+    let left = st.spd * DT * (u.slow > this.tick ? .6 : 1) * (this.moon && isMil(st.cls) && u.o >= 0 && gm(this.players[u.o], 'moon').v ? 1.12 : 1);
     while (left > 1e-4 && u.pi < u.path.length) {
       const wx = u.path[u.pi], wy = u.path[u.pi + 1], L = Math.hypot(wx - u.x, wy - u.y);
       if (L < .12) { u.pi += 2; continue; }
@@ -317,7 +323,22 @@ export class Sim extends World {
     if (!b || bd > (st.rng || 1.3) + 1) return false;
     u.tgt = b.id; return true;
   }
+  /** Villagers and fishers of human players look for work after standing idle. Stop (u.stay) or the setting (p.noauto) keeps them put. */
+  selfWork(u) {
+    const p = this.P(u); if (!p.human || p.noauto || u.stay || p.bell) return; u.idl = (u.idl || 0) + DT; if (u.idl < 12) return; u.idl = 8;
+    const go = (ord, e) => { this.setOrd(u, ord); this.emit({ k: 'auto', o: u.o, id: e.id, u: u.id, x: e.x, y: e.y }); };
+    if (u.t === 'fisher') { const f = this.resNear(u.x, u.y, ['fish'], 24); if (f && this.dropFor(u, 'food')) go({ k: 'gather', id: f.id, t: 'fish' }, f); return; }
+    const c = this.pf.compAt('land', u.x, u.y); let site = null, sd = 18; for (const b of this.blds.values()) if (b.o === u.o && b.pr < 1 && this.region(b.x) === this.region(u.x)) { const d = near2(b, u); if (d < sd) { sd = d; site = b; } }
+    if (site) return go({ k: 'build', id: site.id }, site);
+    // nobody wanders into a neighbour's town: that would sour relations
+    const foreign = e => { for (const b of this.blds.values()) if (!this.ally(u.o, b.o) && near2(b, e) < 12) return true; return false; };
+    let best = null, bs = 1e9; const consider = (e, t, res) => { const d = near2(e, u), h = this.dropFor(u, res); if (!h || d > 24) return; const s = d + near2(e, h) * 1.5 + p.res[res] / 25 - (u.ca > 1 && u.cr === res ? 20 : 0); if (s < bs && !foreign(e)) { bs = s; best = [e, t]; } };
+    const near = {}; for (const e of this.ress.values()) { if (!YIELD[e.t] || e.t === 'fish') continue; const d = near2(e, u); if (d < 24 && (!near[e.t] || d < near[e.t][1]) && this.pf.compAt('land', e.x, e.y) === c) near[e.t] = [e, d]; } for (const t in near) consider(near[t][0], t, YIELD[t]);
+    for (const v of this.around(u.x, u.y, 14)) if (UNITS[v.t].meat && v.o === u.o) consider(v, 'meat', 'food'); const f = this.farmFor(u, u.x, u.y); if (f) consider(f, 'farm', 'food');
+    if (best) go({ k: 'gather', id: best[0].id, t: best[1] }, best[0]);
+  }
   idle(u, st) {
+    if (u.t === 'villager' || u.t === 'fisher') return this.selfWork(u);
     if (u.t === 'monk') return this.healer(u, st);
     if (!st.atk || !isMil(st.cls)) { return; }
     let t = u.tgt && this.ents.get(u.tgt);
@@ -425,6 +446,9 @@ export class Sim extends World {
     if (!r) return;
     if (u.cr !== res) { u.cr = res; u.ca = 0; }
     u.a = 2; if (!farm) u.f = Math.atan2(e.x - u.x, e.y - u.y);
+    else { // farmers work their way round the field
+      const j = Math.floor((this.tick + u.id * 37) / 70) + u.id, gx = e.x + ((j * 7) % 5 - 2) * .5, gy = e.y + ((j * 11) % 5 - 2) * .5, dx = gx - u.x, dy = gy - u.y, d = Math.hypot(dx, dy); if (d > .12) { const s = Math.min(d, st.spd * .4 * DT); u.x += dx / d * s; u.y += dy / d * s; u.f = Math.atan2(dx, dy); u.a = 1; }
+    }
     const n = Math.min(e.amt, RATE[kind] * DT * gm(p, GKEY[kind]).m * (p.human ? 1 : [.75, 1, 1.25, 1.6][p.lvl]), cap - u.ca + .001);
     u.ca += n; e.amt -= n;
     if (e.amt <= .01) { if (farm) { if (p.res.wood >= 40) { p.res.wood -= 40; e.amt = 200 + gm(p, 'farmfood').v; } else e.amt = .02; } else { this.del(e); this.emit({ k: 'gone', t: e.t, x: e.x, y: e.y }); } }
@@ -516,7 +540,8 @@ export class Sim extends World {
       case 'smart': { const e = c.id ? this.ents.get(c.id) : null; if (e) for (const u of us) this.smart(u, e, c.x, c.y, c.q); else { const far = us.filter(u => this.region(u.x) !== this.region(c.x) && !this.stats(u).space); if (far.length) no('Only spacecraft can fly between worlds. Load ground units into a Dropship.'); this.formation(us.filter(u => !far.includes(u)), c.x, c.y, (u, x, y) => this.smart(u, null, x, y, c.q)); } break; }
       case 'amove': this.formation(us, c.x, c.y, (u, x, y) => this.setOrd(u, { k: 'amove', x, y }, c.q)); break;
       case 'patrol': for (const u of us) this.setOrd(u, { k: 'patrol', x: c.x, y: c.y, fx: u.x, fy: u.y }); break;
-      case 'stop': for (const u of us) this.setOrd(u, null); break;
+      case 'stop': for (const u of us) { this.setOrd(u, null); u.stay = 1; } break;
+      case 'auto': p.noauto = c.v ? 0 : 1; break;
       case 'stance': for (const u of us) u.st = c.v ? 1 : 0; break;
       case 'explore': for (const u of us) this.setOrd(u, { k: 'explore' }); break;
       case 'unload': if (c.x != null) for (const u of us) { if (u.gar) this.setOrd(u, { k: 'unload', x: c.x, y: c.y }); } else if (mine) for (const id of [...b.gar]) { const u = this.units.get(id); if (u) this.eject(b, u); } break;

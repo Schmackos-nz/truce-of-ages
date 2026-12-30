@@ -1,10 +1,10 @@
 // Peer-to-peer play: the host runs the match, friends send commands and receive changes.
 import { Peer } from 'peerjs';
 import { World } from './rules.js';
-export const PROTO = 1, PREFIX = 'truce-of-ages-v1-';
+export const PROTO = 2, PREFIX = 'truce-of-ages-v1-';
 const r2 = v => Math.round(v * 100) / 100;
 export function enc(e) {
-  if (e.k === 'u') return ['u', e.id, e.t, e.o, r2(e.x), r2(e.y), Math.round(e.f * 20) / 20, Math.ceil(e.hp), e.a, e.in || 0, e.relic || 0, e.cr || 0, Math.floor(e.ca || 0), e.ord ? e.ord.k : 0, e.ord?.t || 0, e.st || 0, e.gar || 0, e.oq?.length || 0];
+  if (e.k === 'u') return ['u', e.id, e.t, e.o, r2(e.x), r2(e.y), Math.round(e.f * 20) / 20, Math.ceil(e.hp), e.a, e.in || 0, e.relic || 0, e.cr || 0, Math.floor(e.ca || 0), e.ord ? e.ord.k : 0, e.ord?.t || 0, e.st || 0, e.gar || 0, e.oq?.length || 0, e.ord?.id || 0];
   if (e.k === 'b') return ['b', e.id, e.t, e.o, e.tx, e.ty, Math.ceil(e.hp), Math.round(e.mh), Math.floor(e.pr * 100) / 100, e.q.map(q => [q.k, q.id, Math.round(q.t * 2) / 2, q.T]), e.gar, e.ral || 0, e.ch == null ? -1 : Math.floor(e.ch), e.relics || 0, e.hold || 0, e.amt ? Math.round(e.amt / 10) * 10 : 0];
   return ['r', e.id, e.t, e.x, e.y, e.t === 'relic' ? 1 : Math.ceil(e.amt / 20) * 20];
 }
@@ -13,7 +13,7 @@ export class Mirror extends World { // a client's copy of the match
   head(h) { Object.assign(this, h); }
   put(a) {
     let e = this.ents.get(a[1]); const fresh = !e; if (fresh) e = { k: a[0], id: a[1] };
-    if (a[0] === 'u') { [, , e.t, e.o, e.x, e.y, e.f, e.hp, e.a, e.in, e.relic, e.cr, e.ca] = a; e.ord = a[13] ? { k: a[13], t: a[14] } : null; e.st = a[15]; e.gar = a[16] || undefined; e.oq = Array(a[17]).fill(0); }
+    if (a[0] === 'u') { [, , e.t, e.o, e.x, e.y, e.f, e.hp, e.a, e.in, e.relic, e.cr, e.ca] = a; e.ord = a[13] ? { k: a[13], t: a[14], id: a[18] } : null; e.st = a[15]; e.gar = a[16] || undefined; e.oq = Array(a[17]).fill(0); }
     else if (a[0] === 'b') { [, , e.t, e.o, e.tx, e.ty, e.hp, e.mh, e.pr] = a; e.q = a[9].map(q => ({ k: q[0], id: q[1], t: q[2], T: q[3] })); e.gar = a[10]; e.ral = a[11] || null; if (a[12] >= 0) e.ch = a[12]; e.relics = a[13]; e.hold = a[14]; e.amt = a[15]; }
     else[, , e.t, e.x, e.y, e.amt] = a;
     if (fresh) { if (e.k === 'b') { const s = this.size(e.t); e.x = e.tx + s / 2; e.y = e.ty + s / 2; } this.add(e); }

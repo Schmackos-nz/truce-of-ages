@@ -18,6 +18,14 @@ T('economy', () => {
   const q = s.ai.spot({}, 'house', tc.x, tc.y, 5, 12); s.cmd(0, { c: 'place', ids: v, t: 'house', x: q[0], y: q[1] }); run(s, 40); ok(of(s, 0, 'house')[0]?.pr === 1, 'house gets built'); ok(s.players[0].cap === 15, 'pop cap rises');
   s.players[0].res.wood = 999; const f = s.ai.spot({}, 'farm', tc.x, tc.y, 3, 12, 0); s.cmd(0, { c: 'place', ids: [v[0]], t: 'farm', x: f[0], y: f[1] }); run(s, 25); const g = s.players[0].gather; run(s, 60); ok(s.players[0].gather > g + 10 && s.units.get(v[0]).ord.t === 'farm', 'farmer works the new farm');
 });
+T('idle', () => {
+  const s = mk(), v = of(s, 0, 'villager'); s.cmd(0, { c: 'stop', ids: [v[0].id] }); run(s, 9); ok(v.every(u => !u.ord), 'nobody rushes off at once'); run(s, 6); ok(!v[0].ord && v.slice(1).every(u => u.ord?.k === 'gather'), 'idle villagers find work, stopped ones stay'); run(s, 60); ok(s.players[0].gather > 20, 'and it pays');
+  const q = mk(); q.cmd(0, { c: 'auto', v: false }); run(q, 30); ok(of(q, 0, 'villager').every(u => !u.ord), 'the setting turns it off'); const h = q.ai.spot({}, 'house', ...q.players[0].start, 5, 12), b = q.makeBld('house', 0, h[0], h[1], false); q.cmd(0, { c: 'auto', v: true }); run(q, 50); ok(b.pr >= 1, 'idle villagers finish a waiting building first');
+});
+T('races', () => {
+  const s = mk({ mood: 'war', slots: ['morrowen', 'varkhul', 'sangrel', 'drakhan'].map((race, i) => ({ race, lvl: 1, human: i === 0 })) }), duel = (a, b, k = 3) => { const x = s.spawn(a, +a.at || 0, 40, 40); return x; };
+  const w = s.spawn('uq_morrowen', 0, 48, 48), t = s.spawn('knight', 1, 51, 48); s.hurt(t, 1, 0, w); ok(t.slow > s.tick, 'hexes slow the target'); const v = s.spawn('infantry', 2, 48, 52); v.hp = 10; s.hurt(t, 20, 2, v); ok(Math.abs(v.hp - 13) < .01, 'vampires heal from damage dealt'); const f = s.spawn('uq_varkhul', 1, 60, 60), dummy = s.spawn('knight', 0, 61, 60), hit = () => { const h = dummy.hp; s.fire(f, s.stats(f), dummy); return h - dummy.hp; }, a = hit(); s.moon = true; const b = hit(); ok(Math.abs(b / a - 1.3) < .01, 'full moon strengthens werewolves'); s.time = 179; s.tick = 1790; s.moon = false; run(s, 3); ok(s.moon, 'the moon rises on schedule');
+});
 T('peace', () => {
   const s = mk(); run(s, 5); ok(!s.war(0, 1) && !s.war(1, 2), 'nobody starts at war');
   const a = s.spawn('infantry', 0, 30, 60), b = s.spawn('infantry', 1, 31, 60); run(s, 8); ok(a.hp === b.hp && a.hp === s.stats(a).hp || !s.war(0, 1) && a.hp > 0, 'peaceful soldiers do not fight');

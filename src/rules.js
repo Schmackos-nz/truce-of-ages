@@ -3,8 +3,10 @@ import { UNITS, BUILDINGS, TECHS, RACES, AGES, RES } from './data.js';
 
 const TEAM_EFFS = {
   aurelian: { g: 'tributefee', v: -1 }, khazrin: { g: 'towerrng', v: 1 }, thalen: { g: 'gather_wood', m: 1.05 }, gorrak: { s: 'spd', c: ['inf'], m: 1.05 },
-  nerai: { g: 'train_dock', m: 1.15 }, zephyri: { s: 'los', c: ['air'], v: 3 }, cogborn: { g: 'techtime', m: 1.1 }, umbran: { g: 'heal', m: 1.25 },
+  nerai: { g: 'train_dock', m: 1.15 }, zephyri: { s: 'los', c: ['air'], v: 3 }, cogborn: { g: 'techtime', m: 1.1 }, umbran: { g: 'heal', m: 1.25 }, morrowen: { g: 'heal', m: 1.15 }, varkhul: { s: 'los', c: ['inf'], v: 2 }, sangrel: { g: 'relicgold', m: 1.15 }, drakhan: { g: 'bldhp', m: 1.05 },
 };
+/** The full moon is up for the last minute of every four, in matches with a werewolf realm. */
+export const fullMoon = w => w.time % 240 >= 180 && w.players.some(p => p.race === 'varkhul' && !p.dead);
 const cache = new WeakMap();
 function entry(p) {
   const k = p.techs.length + '|' + p.age + '|' + (p.tb || []).join();

@@ -18,7 +18,7 @@ export const AGES = [
 //          {g:key, v|m} change the whole realm.
 export const RACES = {
   aurelian: {
-    name: 'Aurelians', kind: 'Humans of the river cities', skin: 0xd9a877, hair: 0x4a2f1c, tall: 1, wide: 1,
+    folk: 'Humans', name: 'Aurelians', kind: 'Humans of the river cities', skin: 0xd9a877, hair: 0x4a2f1c, tall: 1, wide: 1,
     leader: ['Consul Merova', 'Prefect Aldous Vane', 'Regent Isaura'],
     perks: ['Ages cost 15% less', 'Trade carts earn 25% more gold', 'Every realm starts 10 points friendlier'],
     team: 'Allies pay no tribute fee',
@@ -28,7 +28,7 @@ export const RACES = {
     ut: ['Grand Treaties', 'Buildings 25% tougher, trade 25% richer', [{ g: 'bldhp', m: 1.25 }, { g: 'trade', m: 1.25 }]],
   },
   khazrin: {
-    name: 'Khazrin', kind: 'Dwarves of the deep halls', skin: 0xc98d68, hair: 0xb5491c, tall: .78, wide: 1.25, beard: 1,
+    folk: 'Dwarves', name: 'Khazrin', kind: 'Dwarves of the deep halls', skin: 0xc98d68, hair: 0xb5491c, tall: .78, wide: 1.25, beard: 1,
     leader: ['Thane Borrik Coalbeard', 'High Smith Dunna', 'Lord Under-Hill Gromm'],
     perks: ['Mine gold and ore 25% faster', 'Buildings have 20% more hit points', 'Infantry carry +1 armour but walk 8% slower'],
     team: 'Allied towers have +1 range',
@@ -38,7 +38,7 @@ export const RACES = {
     ut: ['Runeforged Barrels', 'Siege and artillery +25% attack', [{ s: 'atk', c: ['siege'], m: 1.25 }]],
   },
   thalen: {
-    name: 'Thalen', kind: 'Elves of the long wood', skin: 0xeac9a8, hair: 0xe8dca0, tall: 1.12, wide: .85, ears: 1,
+    folk: 'Elves', name: 'Thalen', kind: 'Elves of the long wood', skin: 0xeac9a8, hair: 0xe8dca0, tall: 1.12, wide: .85, ears: 1,
     leader: ['Lady Ysmerel', 'Warden Caelith', 'The Quiet Queen Orlaith'],
     perks: ['Chop wood 20% faster', 'Archer line has +1 range', 'All units see 2 tiles further'],
     team: 'Allied villagers chop 5% faster',
@@ -48,7 +48,7 @@ export const RACES = {
     ut: ['Heartwood Bows', 'Archer line attacks 20% faster', [{ s: 'rof', c: ['arch'], m: .83 }]],
   },
   gorrak: {
-    name: 'Gorrak', kind: 'Orc clans of the red steppe', skin: 0x6f9a4a, hair: 0x1c1c1c, tall: 1.08, wide: 1.3, tusks: 1,
+    folk: 'Orcs', name: 'Gorrak', kind: 'Orc clans of the red steppe', skin: 0x6f9a4a, hair: 0x1c1c1c, tall: 1.08, wide: 1.3, tusks: 1,
     leader: ['Warchief Urgza', 'Old Mother Skarn', 'Khan Drogath'],
     perks: ['Infantry have 15% more hit points', 'Barracks and stables train 20% faster', 'Kills plunder 5 gold', 'Realms start 8 points warier'],
     team: 'Allied infantry move 5% faster',
@@ -58,7 +58,7 @@ export const RACES = {
     ut: ['Blood Oath', 'Infantry +20% attack', [{ s: 'atk', c: ['inf'], m: 1.2 }]],
   },
   nerai: {
-    name: 'Nerai', kind: 'Tide-folk of the reefs', skin: 0x4fa6a8, hair: 0x1f5e86, tall: 1.02, wide: .95, fins: 1,
+    folk: 'Merfolk', name: 'Nerai', kind: 'Tide-folk of the reefs', skin: 0x4fa6a8, hair: 0x1f5e86, tall: 1.02, wide: .95, fins: 1,
     leader: ['Tidecaller Ooluma', 'Admiral Pel-Shii', 'The Pearl Matron'],
     perks: ['Ships cost 20% less', 'Ships have 15% more hit points', 'Fishing boats work 30% faster', 'Farms hold 50 more food'],
     team: 'Allied docks train 15% faster',
@@ -68,7 +68,7 @@ export const RACES = {
     ut: ['Riptide Drills', 'Ships attack 20% faster and sail 10% faster', [{ s: 'rof', c: ['ship'], m: .83 }, { s: 'spd', c: ['ship'], m: 1.1 }]],
   },
   zephyri: {
-    name: 'Zephyri', kind: 'Winged folk of the high crags', skin: 0xe2d2b0, hair: 0xc97a2b, tall: 1.05, wide: .85, beak: 1,
+    folk: 'Birdfolk', name: 'Zephyri', kind: 'Winged folk of the high crags', skin: 0xe2d2b0, hair: 0xc97a2b, tall: 1.05, wide: .85, beak: 1,
     leader: ['Skylord Kereek', 'Matriarch Aiyana Highwind', 'Talon-Prince Rukh'],
     perks: ['Mounted units and vehicles move 10% faster', 'Aircraft cost 20% less', 'Aircraft have 15% more hit points', 'Villagers walk 10% faster'],
     team: 'Allied aircraft see 3 tiles further',
@@ -78,7 +78,7 @@ export const RACES = {
     ut: ['Stormriders', 'Mounted units and aircraft +20% attack', [{ s: 'atk', c: ['cav', 'air'], m: 1.2 }]],
   },
   cogborn: {
-    name: 'Cogborn', kind: 'Clockwork minds that built themselves', skin: 0xb08d57, hair: 0x5a5148, tall: 1, wide: 1.1, robot: 1,
+    folk: 'Clockwork', name: 'Cogborn', kind: 'Clockwork minds that built themselves', skin: 0xb08d57, hair: 0x5a5148, tall: 1, wide: 1.1, robot: 1,
     leader: ['Prime Unit Tessel', 'Overseer 9-Gauge', 'The Grand Escapement'],
     perks: ['Vehicles and siege cost 15% less', 'Research is 20% cheaper', 'Units slowly repair themselves', 'Farm work is 10% slower'],
     team: 'Allied technology finishes 10% faster',
@@ -88,7 +88,7 @@ export const RACES = {
     ut: ['Perpetual Motion', 'Vehicles +20% hit points and faster self-repair', [{ s: 'hp', c: ['veh'], m: 1.2 }, { g: 'regen', v: .5 }]],
   },
   umbran: {
-    name: 'Umbrans', kind: 'Star-touched seers who fell from the sky', skin: 0x7a62a8, hair: 0xd8d0ff, tall: 1.15, wide: .8, eyes: 1,
+    folk: 'Star seers', name: 'Umbrans', kind: 'Star-touched seers who fell from the sky', skin: 0x7a62a8, hair: 0xd8d0ff, tall: 1.15, wide: .8, eyes: 1,
     leader: ['Oracle Nyxa', 'He Who Counts Stars', 'Speaker Vael of the Ninth Moon'],
     perks: ['Mine aether 30% faster', 'Spacecraft have 20% more hit points', 'Monks convert 30% faster', 'Relics yield double gold'],
     team: 'Allied monks heal 25% faster',
@@ -96,6 +96,46 @@ export const RACES = {
     voice: { pitch: .8, rate: .75 }, words: ['We foresaw this.', 'Nyth-ora.', 'The stars lean closer.', 'It was written.'],
     ai: { aggr: .4, greed: .3, honor: .55 },
     ut: ['Event Horizon', 'Pulsar and laser troops +15% attack; spacecraft +1 range', [{ s: 'atk', c: ['inf', 'arch', 'space'], m: 1.15 }, { s: 'rng', c: ['space'], v: 1 }]],
+  },
+  morrowen: {
+    folk: 'Witches', name: 'Morrowen', kind: 'Witches of the drowned forest', skin: 0xb7c79a, hair: 0x2c2238, tall: 1.03, wide: .88, hat: 1, bare: 1,
+    leader: ['Grandmother Hesk', 'Mistress Ravenna Thorn', 'The Three Who Stir'],
+    perks: ['Hexcasters slow whoever they hit', 'Gather berries and meat 30% faster', 'Monks convert 25% faster and heal 50% more', 'Infantry have 8% fewer hit points'],
+    team: 'Allied monks heal 15% faster',
+    effs: [{ g: 'gather_food', m: 1.3 }, { g: 'convert', m: 1.25 }, { g: 'heal', m: 1.5 }, { s: 'hp', c: ['inf'], m: .92 }],
+    voice: { pitch: 1.5, rate: .88 }, words: ['Heh heh heh.', 'Bubble and bone.', 'A curse on it.', 'The cauldron knows.'],
+    ai: { aggr: .4, greed: .45, honor: .4 },
+    ut: ['Black Sabbath', 'Hexcasters and archers attack 20% faster', [{ s: 'rof', c: ['arch'], m: .83 }]],
+  },
+  varkhul: {
+    folk: 'Werewolves', name: 'Varkhul', kind: 'Werewolf packs of the northern pines', skin: 0x6e5a48, hair: 0x4a3a2e, tall: 1.12, wide: 1.2, wolf: 1, bare: 1,
+    leader: ['Alpha Hroth Greymane', 'Moonmother Ysolf', 'Old Fang Vesna'],
+    perks: ['Under the full moon (1 minute in every 4) fighters hit 30% harder, run 12% faster and heal', 'Infantry walk 8% faster', 'All units see 1 tile further', 'Mine gold 10% slower'],
+    team: 'Allied infantry see 2 tiles further',
+    effs: [{ g: 'moon', v: 1 }, { s: 'spd', c: ['inf'], m: 1.08 }, { s: 'los', c: '*', v: 1 }, { g: 'gather_gold', m: .9 }],
+    voice: { pitch: .25, rate: .95 }, words: ['Awooo!', 'Grrrah.', 'The pack hunts.', 'I smell them.'],
+    ai: { aggr: .7, greed: .3, honor: .7 },
+    ut: ['Blood Moon', 'Infantry +15% attack and +10% hit points', [{ s: 'atk', c: ['inf'], m: 1.15 }, { s: 'hp', c: ['inf'], m: 1.1 }]],
+  },
+  sangrel: {
+    folk: 'Vampires', name: 'Sangrel', kind: 'Vampire houses of the pale valley', skin: 0xe4dcdc, hair: 0x17131a, tall: 1.08, wide: .92, collar: 1, bare: 1,
+    leader: ['Count Valdemar Sangrel', 'Lady Carmine', 'The Sleepless Duke'],
+    perks: ['Infantry and riders heal 15% of the damage they deal', 'Riders move 8% faster', 'Relics yield 50% more gold', 'Farm work is 15% slower'],
+    team: 'Allied relics yield 15% more gold',
+    effs: [{ g: 'drain', v: .15 }, { s: 'spd', c: ['cav'], m: 1.08 }, { g: 'relicgold', m: 1.5 }, { g: 'gather_farm', m: .85 }],
+    voice: { pitch: .6, rate: .78 }, words: ['Good evening.', 'I thirst.', 'How delicious.', 'The night is young.'],
+    ai: { aggr: .55, greed: .75, honor: .35 },
+    ut: ['Crimson Pact', 'Fighters heal a further 10% of damage dealt', [{ g: 'drain', v: .1 }]],
+  },
+  drakhan: {
+    folk: 'Dragonkin', name: 'Drakhan', kind: 'Dragonkin of the ember peaks', skin: 0xa8432e, hair: 0x5a1f18, tall: 1.12, wide: 1.15, horns: 1, bare: 1,
+    leader: ['Emberlord Vhaurix', 'Matron Szarith', 'The Gilded Wyrm Ozzorak'],
+    perks: ['Drakes breathe fire over a whole group', 'Everyone has +1 armour against arrows and bullets', 'Mine gold 12% faster', 'Units cost 5% more'],
+    team: 'Allied buildings have 5% more hit points',
+    effs: [{ s: 'ap', c: ['inf', 'arch', 'cav', 'vil', 'monk'], v: 1 }, { g: 'gather_gold', m: 1.12 }, { g: 'cost', c: ['inf', 'arch', 'cav', 'siege', 'veh', 'ship', 'air', 'space'], m: 1.05 }],
+    voice: { pitch: .2, rate: .82 }, words: ['Sssarath.', 'Ash and gold.', 'Burn bright.', 'The hoard grows.'],
+    ai: { aggr: .5, greed: .85, honor: .6 },
+    ut: ['Dragonfire', 'Mounted units and drakes +20% attack', [{ s: 'atk', c: ['cav'], m: 1.2 }]],
   },
 };
 export const RACE_IDS = Object.keys(RACES);
@@ -230,6 +270,10 @@ uq('nerai', 'Trident guard who throw nets of barbed coral.', 'inf', { food: 60, 
 uq('zephyri', 'Lancers on great birds; quickest riders alive.', 'cav', { food: 70, gold: 60 }, ['Roc Rider', 'Storm Roc', 'Thunder Roc', 'Jet Roc', 'Solar Roc'], [90, 11, 0, 1.7, 1, 3, 2.1]);
 uq('cogborn', 'Slow walking engines with a steam cannon.', 'siege', { ore: 90, gold: 70 }, ['Clockwork Golem', 'Brass Golem', 'Steam Colossus', 'Diesel Colossus', 'Quantum Colossus'], [150, 16, 3, 2.6, 5, 5, .85], { proj: 'bullet', bonus: { bld: 20 }, voice: 'siege' });
 uq('umbran', 'Seers whose bolts ignore armour.', 'arch', { food: 40, gold: 75 }, ['Star Adept', 'Void Adept', 'Eclipse Adept', 'Nova Adept', 'Singularity Adept'], [48, 9, 5.5, 2, 0, 2, 1.05], { proj: 'laser', bonus: { inf: 3, cav: 3 } });
+uq('morrowen', 'Curses bite and cling: anything hit is slowed for 3 seconds.', 'arch', { food: 45, gold: 65 }, ['Hexcaster', 'Coven Sister', 'Gaslight Witch', 'Broadcast Witch', 'Quantum Crone'], [46, 9, 5.5, 2, 0, 1, 1.05], { proj: 'hex' });
+uq('varkhul', 'Claws, speed and very little patience.', 'inf', { food: 75, gold: 25 }, ['Packrunner', 'Dire Fang', 'Trench Wolf', 'Night Hunter', 'Lunar Alpha'], [82, 12, 0, 1.5, 0, 1, 1.45]);
+uq('sangrel', 'Duellists who drink back what they lose.', 'inf', { food: 50, gold: 45 }, ['Blood Knight', 'Crimson Lord', 'Gaslight Count', 'Velvet Reaper', 'Eternal'], [70, 13, 0, 1.8, 2, 2, 1.15]);
+uq('drakhan', 'A young drake whose fire spreads across a crowd.', 'cav', { food: 90, gold: 70 }, ['Drake', 'Elder Drake', 'Furnace Drake', 'Napalm Drake', 'Star Drake'], [120, 12, 3.2, 2.4, 2, 2, 1.45], { proj: 'fire', splash: 1.1 });
 
 export const UNIT_IDS = Object.keys(UNITS);
 export const isMil = c => !['vil', 'trade', 'animal', 'monk'].includes(c);
