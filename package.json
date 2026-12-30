@@ -1,0 +1,20 @@
+{
+  "name": "truce-of-ages",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2021 --outfile=game.js",
+    "dev": "esbuild src/main.js --bundle --sourcemap=inline --format=iife --target=es2021 --outfile=game.js --watch",
+    "test": "node test/all.mjs",
+    "smoke": "npm run build && node test/smoke.mjs"
+  },
+  "dependencies": {
+    "peerjs": "^1.5.5",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1"
+  }
+}

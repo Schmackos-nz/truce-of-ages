@@ -1,0 +1,4 @@
+import { Sim } from '../src/sim.js';
+const [map, age, mood] = [process.argv[2], +process.argv[3], process.argv[4]];
+const s = new Sim({ seed: +process.argv[5] || 7, size: 96, map, mood, pop: 100, res: 'standard', age, win: {}, slots: [{ race: 'gorrak', lvl: 2 }, { race: 'thalen', lvl: 2 }, { race: 'aurelian', lvl: 2 }] });
+for (let i = 0; i < 1500 * 10 && !s.over; i++) { s.step(); s.fx.length = 0; if (i % 3000 === 2999) for (const p of s.players) { const j = {}; for (const u of s.units.values()) if (u.o === p.i && u.t === 'villager') { const k = (u.ord?.t || u.ord?.k || 'idle') + (u.ord?.ret ? '>' : '') ; j[k] = (j[k] || 0) + 1; } const b = {}; for (const e of s.blds.values()) if (e.o === p.i) b[e.t] = (b[e.t] || 0) + 1; console.log((i + 1) / 600, p.race.slice(0, 3), 'a' + p.age, 'mil' + Math.round(p.mil), JSON.stringify(p.res, (k, v) => typeof v === 'number' ? Math.round(v) : v), JSON.stringify(j), JSON.stringify(b)); } }
